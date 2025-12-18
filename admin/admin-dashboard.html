@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin Dashboard</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0c4bff, #00c6ff);
+      min-height: 100vh;
+      padding: 40px;
+      color: black;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    h1.small {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      text-decoration: none;
+      color: black;
+      font-weight: 500;
+      margin-left: 10px;
+      transition: 0.25s;
+      border: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 20px;
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0px 4px 30px rgba(0,0,0,0.2);
+      margin-top: 20px;
+      color: white;
+    }
+
+    #appts .item {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+  </style>
+
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1 class="small">Admin Dashboard</h1>
+
+      <div>
+        <a class="btn" href="appointments-approval.html">Approvals</a>
+        <a class="btn" href="manage-doctors.html">Manage Doctors</a>
+        <button id="logout" class="btn">Logout</button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="glass-card" id="statsContainer">
+      <h3>System Summary</h3>
+      <div id="stats">Loading summary...</div>
+    </div>
+
+    <!-- Recent Appointments -->
+    <div id="appointmentsContainer" class="glass-card">
+      <h3>Recent Appointments</h3>
+      <div id="appts">Loading...</div>
+    </div>
+
+  </div>
+
+  <script src="../common/auth.js"></script>
+
+<script>
+const token = localStorage.getItem("adminToken");
+if (!token) window.location = "admin-login.html";
+
+// Load summary
+async function loadSummary() {
+    const res = await fetch(`${API_BASE}/analytics/data`, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const data = await res.json();
+
+    document.getElementById("stats").innerHTML = `
+        <p><b>Total Doctors:</b> ${data.totalDoctors}</p>
+        <p><b>Total Patients:</b> ${data.totalUsers}</p>
+        <p><b>Total Appointments:</b> ${data.totalAppointments}</p>
+    `;
+}
+
+// Load 5 recent appointments
+async function loadRecent() {
+    const res = await fetch(`${API_BASE}/appointments/recent`, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const data = await res.json();
+    const box = document.getElementById("appts");
+    box.innerHTML = "";
+
+    if (!data.length) {
+        box.innerHTML = "<p>No recent appointments</p>";
+        return;
+    }
+
+    data.forEach(a => {
+        box.innerHTML += `
+            <div class="item">
+                <p><b>${a.user?.name || "Unknown"}</b> → ${a.doctor?.name}</p>
+                <p>${a.date} at ${a.time}</p>
+                <p>Status: ${a.status}</p>
+            </div>
+        `;
+    });
+}
+
+loadSummary();
+loadRecent();
+</script>
+
+</body>
+</html>

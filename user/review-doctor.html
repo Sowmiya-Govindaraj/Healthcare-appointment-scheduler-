@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Leave Review</title>
+  <link rel="stylesheet" href="../common/glass.css">
+</head>
+<body>
+  <div class="container">
+    <div class="glass-card" style="max-width:600px;margin:40px auto;">
+      <h3>Leave a Review</h3>
+      <div id="doctorInfo" class="small"></div>
+      <label>Rating (1-5)</label>
+      <input id="rating" type="number" min="1" max="5" class="input" />
+      <label>Comment</label>
+      <textarea id="comment" class="input" rows="4"></textarea>
+      <button id="submitReview" class="btn">Submit Review</button>
+      <div id="msg" class="small"></div>
+    </div>
+  </div>
+
+  <script src="../common/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const query = new URLSearchParams(window.location.search);
+    const doctorId = query.get('doctorId');
+
+    if (!token) window.location = 'user-login.html';
+    async function loadDoctor() {
+      const doc = await getJSON(`${API_BASE}/doctors/${doctorId}`, token);
+      document.getElementById('doctorInfo').innerHTML = `<strong>${doc.name}</strong><div class="small">${doc.specialization}</div>`;
+    }
+    document.getElementById('submitReview').addEventListener('click', async () => {
+      const rating = Number(document.getElementById('rating').value);
+      const comment = document.getElementById('comment').value;
+      const res = await postJSON(`${API_BASE}/doctors/${doctorId}/reviews`, { userId: user.id, rating, comment }, token);
+      document.getElementById('msg').textContent = res.message || JSON.stringify(res);
+      if (res.message && res.message.includes('Review added')) setTimeout(() => window.location = 'user-dashboard.html', 1000);
+    });
+
+    loadDoctor();
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+/* frontend/common/glass.css - Enhanced Healthcare Glass UI */
+
+* {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #b6e8ff 0%, #dff6ff 50%, #e8faff 100%);
+  min-height: 100vh;
+  margin: 0;
+  padding: 40px;
+  color: #003d5c;
+  overflow-x: hidden;
+}
+
+/* SOFT SPOTLIGHT BACKGROUND ANIMATION */
+body::before {
+  content: "";
+  position: fixed;
+  width: 160%;
+  height: 160%;
+  top: -30%;
+  left: -30%;
+  background: radial-gradient(circle, rgba(255,255,255,0.7), transparent 70%);
+  filter: blur(90px);
+  animation: softMove 12s infinite alternate ease-in-out;
+  z-index: -1;
+}
+
+@keyframes softMove {
+  0% { transform: translate(-40px, -10px); }
+  100% { transform: translate(60px, 30px); }
+}
+
+/* -------------------------------
+   GLASS CARD (PRIMARY CONTAINERS)
+--------------------------------*/
+.glass-card {
+  background: rgba(255,255,255,0.28);
+  border-radius: 18px;
+  padding: 22px;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 34px rgba(0, 130, 255, 0.35);
+}
+
+/* ---------------------------
+   GENERAL CONTAINER
+----------------------------*/
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ---------------------------
+   BUTTON
+----------------------------*/
+.btn {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0095ff, #00c8ff);
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 153, 255, 0.5);
+  transition: 0.3s ease;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(0,153,255,0.55);
+  background: linear-gradient(135deg, #0083e8, #00b4ed);
+}
+
+/* ---------------------------
+   INPUT FIELDS
+----------------------------*/
+.input {
+  width: 100%;
+  padding: 13px 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,0.65);
+  color: #003958;
+  font-size: 15px;
+  transition: 0.25s ease;
+  outline: none;
+}
+
+.input:focus {
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0,150,255,0.4);
+  transform: scale(1.02);
+}
+
+/* ---------------------------
+   GRID LAYOUTS
+----------------------------*/
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+/* ---------------------------
+   TEXT STYLING
+----------------------------*/
+.small {
+  font-size: 0.9rem;
+  color: #003d6b;
+  opacity: 0.9;
+}
+
+/* ---------------------------
+   NAVBAR (GLASS)
+----------------------------*/
+.glass-nav {
+  width: 100%;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px);
+  border-radius: 0 0 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.25);
+}
+
+.logo {
+  font-size: 26px;
+  color: #004472;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+}
+
+/* NAV LINKS */
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  color: #004b80;
+  font-size: 18px;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.nav-links a:hover {
+  color: #00aaff;
+  text-shadow: 0 0 12px #00d4ff;
+  transform: translateY(-2px);
+}

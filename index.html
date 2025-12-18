@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Healthcare Appointment Scheduler</title>
+
+    <!-- Existing CSS (kept unchanged) -->
+    <link rel="stylesheet" href="common/glass.css">
+    <link rel="stylesheet" href="user/css/user-style.css">
+
+    <style>
+        /* 🔵 Animated Gradient Background */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #00c6ff, #0072ff, #6dd5fa, #9be3ff);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 🔵 Floating Particles */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            animation: floatUp 12s infinite linear;
+            opacity: 0.7;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(100vh); opacity: 0; }
+            to { transform: translateY(-10vh); opacity: 1; }
+        }
+
+        /* 🔵 Animated ECG Line */
+        .ecg {
+            width: 100%;
+            height: 120px;
+            position: absolute;
+            top: 0;
+            background: repeating-linear-gradient(
+                to right,
+                transparent 0px,
+                transparent 40px,
+                #ffffff 41px
+            );
+            mask: url('data:image/svg+xml;utf8,\
+                <svg viewBox=\"0 0 1200 200\" xmlns=\"http://www.w3.org/2000/svg\">\
+                <polyline fill=\"none\" stroke=\"white\" stroke-width=\"8\" \
+                points=\"0,100 100,100 150,60 200,140 260,100 350,100 400,20 500,180 600,100 700,100 760,40 820,160 900,100 1000,100 1100,50 1200,100\"/>\
+                </svg>') repeat-x;
+            mask-size: 1200px 200px;
+            animation: ecgMove 3s linear infinite;
+            opacity: 0.15;
+        }
+
+        @keyframes ecgMove {
+            from { mask-position: 0 0; }
+            to { mask-position: -1200px 0; }
+        }
+
+        /* -------- LANDING UI -------- */
+
+        .landing-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 150px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-box {
+            background: rgba(255,255,255,0.15);
+            padding: 35px;
+            border-radius: 20px;
+            width: 650px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.25);
+            animation: slideUp 1.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .landing-title {
+            font-size: 50px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #e9faff;
+            font-size: 20px;
+            margin-bottom: 30px;
+            animation: fadeIn 2s ease;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+        }
+
+        .landing-btn {
+            padding: 15px 35px;
+            font-size: 20px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #00f7ff, #007bff);
+            color: white;
+            font-weight: bold;
+            transition: 0.3s ease;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.25);
+        }
+
+        .landing-btn:hover {
+            transform: scale(1.07);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35),
+                         0 0 15px rgba(0,200,255,0.8);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- 🔵 Animated ECG Line -->
+    <div class="ecg"></div>
+
+    <!-- 🔵 Floating particles -->
+    <script>
+        for (let i = 0; i < 35; i++) {
+            const p = document.createElement("div");
+            p.classList.add("particle");
+            p.style.left = Math.random() * 100 + "vw";
+            p.style.animationDelay = Math.random() * 8 + "s";
+            p.style.opacity = Math.random() * 0.8 + 0.2;
+            document.body.appendChild(p);
+        }
+    </script>
+
+    <div class="landing-container">
+
+        <div class="glass-box">
+            <h1 class="landing-title">Healthcare Appointment Scheduler</h1>
+
+            <p class="subtitle">
+                A Modern Healthcare Appointment Scheduler with Doctors, Slots, Reviews & Analytics
+            </p>
+
+            <div class="btn-group">
+                <button class="landing-btn" onclick="window.location.href='user/user-login.html'">
+                    👤 User Login
+                </button>
+
+                <button class="landing-btn" onclick="window.location.href='admin/admin-login.html'">
+                    🛠 Admin Login
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

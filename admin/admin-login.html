@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - SmartCare</title>
+  <link rel="stylesheet" href="../common/glass.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #dff1ff, #9acbff);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-wrapper {
+      width: 900px;
+      height: 460px;
+      background: #ffffff;
+      border-radius: 25px;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.15);
+      display: flex;
+      overflow: hidden;
+      border: 1px solid #e6f2ff;
+    }
+
+    /* LEFT SIDE – Clean Hospital Panel */
+    .left-section {
+      flex: 1;
+      background: linear-gradient(150deg, #4da6ff, #1d7be6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .left-section h1 {
+      font-size: 38px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .left-section p {
+      font-size: 16px;
+      opacity: 0.9;
+      max-width: 280px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* RIGHT LOGIN CARD */
+    .right-section {
+      width: 350px;
+      background: #ffffff;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-radius: 0 25px 25px 0;
+    }
+
+    .right-section h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #1d7be6;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      border: 1px solid #c7ddf5;
+      outline: none;
+      font-size: 15px;
+      background: #f5f9ff;
+      transition: 0.3s;
+
+      /* ⭐ ADDED LINE (ONLY CHANGE) */
+      color: #000 !important;
+    }
+
+    .input:focus {
+      border-color: #1d7be6;
+      box-shadow: 0 0 5px rgba(29, 123, 230, 0.4);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #1d7be6;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .btn:hover {
+      background: #155cad;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(29, 123, 230, 0.4);
+    }
+
+    #msg {
+      margin-top: 10px;
+      color: #c62828;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="left-section">
+      <h1>SmartCare Admin</h1>
+      <p>Secure access to hospital management and analytics dashboard</p>
+    </div>
+
+    <!-- RIGHT LOGIN FORM -->
+    <div class="right-section">
+      <h2>ADMIN LOGIN</h2>
+      <input id="email" class="input" placeholder="Email" />
+      <input id="password" type="password" class="input" placeholder="Password" />
+      <button id="loginBtn" class="btn">Login</button>
+      <div id="msg"></div>
+    </div>
+  </div>
+
+  <script src="../common/auth.js"></script>
+  <script>
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      const res = await postJSON(`${API_BASE}/admins/login`, { email, password });
+
+      if (res.token) {
+        localStorage.setItem('adminToken', res.token);
+        localStorage.setItem('admin', JSON.stringify(res.admin));
+        window.location = 'admin-dashboard.html';
+      } else {
+        document.getElementById('msg').textContent = res.message || "Invalid login!";
+      }
+    });
+  </script>
+
+</body>
+</html>

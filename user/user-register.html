@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SmartCare - Register</title>
+  <link rel="stylesheet" href="../common/glass.css">
+</head>
+<body>
+  <div class="container">
+    <div class="glass-card" style="max-width:480px;margin:40px auto;">
+      <h2>Patient Registration</h2>
+      <input id="name" class="input" placeholder="Full name" />
+      <input id="email" class="input" placeholder="Email" />
+      <input id="phone" class="input" placeholder="Phone" />
+      <input id="password" type="password" class="input" placeholder="Password" />
+      <button id="registerBtn" class="btn">Register</button>
+      <p class="small">Already registered? <a href="user-login.html">Login here</a></p>
+      <div id="msg" class="small"></div>
+    </div>
+  </div>
+
+  <script src="../common/auth.js"></script>
+  <script>
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const password = document.getElementById('password').value;
+      const res = await postJSON(`${API_BASE}/users/register`, { name, email, phone, password });
+      document.getElementById('msg').textContent = res.message || JSON.stringify(res);
+      if (res.message && res.message.includes('registered')) {
+        setTimeout(() => window.location = 'user-login.html', 1200);
+      }
+    });
+  </script>
+</body>
+</html>

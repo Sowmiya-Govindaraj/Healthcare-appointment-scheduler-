@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SmartCare - Dashboard</title>
+  <link rel="stylesheet" href="../common/glass.css">
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1 class="small">Welcome, <span id="uname"></span></h1>
+      <div>
+        <a href="book-appointment.html" class="btn">Book Appointment</a>
+        <button id="logout" class="btn">Logout</button>
+      </div>
+    </div>
+
+    <div class="glass-card" id="upcomingContainer">
+      <h3>Upcoming Appointments</h3>
+      <div id="upcomingList">Loading...</div>
+    </div>
+
+    <div class="glass-card" id="pastContainer" style="margin-top:16px;">
+      <h3>Past Appointments</h3>
+      <div id="pastList">Loading...</div>
+    </div>
+
+  </div>
+
+  <script src="../common/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token) { window.location = 'user-login.html'; }
+
+    document.getElementById('uname').innerText = user.name || user.email;
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.removeItem('token'); localStorage.removeItem('user'); window.location = 'user-login.html';
+    });
+
+    async function loadAppointments() {
+      const data = await getJSON(`${API_BASE}/appointments/user/${user.id}`, token);
+      if (!Array.isArray(data)) { document.getElementById('upcomingList').textContent = JSON.stringify(data); return; }
+      const upcoming = data.filter(a => a.status !== 'COMPLETED');
+      const past = data.filter(a => a.status === 'COMPLETED');
+      document.getElementById('upcomingList').innerHTML = upcoming.length ? upcoming.map(a => 
+        `<div class="card-grid glass-card" style="padding:12px;">
+          <div><strong>${a.doctor.name}</strong><div class="small">${a.doctor.specialization}</div></div>
+          <div class="small">Date: ${a.date} | Time: ${a.time}</div>
+          <div class="small">Status: ${a.status}</div>
+        </div>`).join('') : '<div class="small">No upcoming appointments</div>';
+
+      document.getElementById('pastList').innerHTML = past.length ? past.map(a => 
+        `<div class="card-grid glass-card" style="padding:12px;">
+          <div><strong>${a.doctor.name}</strong><div class="small">${a.doctor.specialization}</div></div>
+          <div class="small">Date: ${a.date} | Time: ${a.time}</div>
+          <div class="small">Status: ${a.status}</div>
+          <a class="btn" href="review-doctor.html?doctorId=${a.doctor._id}&appointmentId=${a._id}">Leave Review</a>
+        </div>`).join('') : '<div class="small">No past appointments</div>';
+    }
+
+    loadAppointments();
+  </script>
+</body>
+</html>

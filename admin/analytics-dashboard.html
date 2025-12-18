@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Analytics Dashboard - SmartCare</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="../common/glass.css">
+    <link rel="stylesheet" href="admin-style.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="glass-bg">
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>SmartCare Admin</h2>
+
+        <a href="admin-dashboard.html">🏠 Dashboard</a>
+        <a href="manage-doctors.html">👨‍⚕️ Manage Doctors</a>
+        <a href="appointments-approval.html">📅 Approve Appointments</a>
+        <a class="active" href="analytics-dashboard.html" style="background:rgba(255,255,255,0.4);">📊 Analytics</a>
+        <a href="../index.html">🚪 Logout</a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="dashboard-content">
+
+        <h1 class="title">📊 Analytics Dashboard</h1>
+
+        <!-- STATS -->
+        <div class="stats-container">
+            <div class="stat-box">
+                <h3 id="totalDoctors">0</h3>
+                <p>Total Doctors</p>
+            </div>
+
+            <div class="stat-box">
+                <h3 id="totalUsers">0</h3>
+                <p>Total Patients</p>
+            </div>
+
+            <div class="stat-box">
+                <h3 id="totalAppointments">0</h3>
+                <p>Total Appointments</p>
+            </div>
+        </div>
+
+        <!-- DAILY APPOINTMENTS CHART -->
+        <div class="chart-card">
+            <h2 style="color:red;">📅 Daily Appointments</h2>
+            <canvas id="dailyChart"></canvas>
+        </div>
+
+        <!-- WEEKLY APPOINTMENTS CHART -->
+        <div class="chart-card">
+            <h2 style="color:red;">📈 Weekly Appointments</h2>
+            <canvas id="weeklyChart"></canvas>
+        </div>
+
+        <!-- REAL TIME SLOT AVAILABILITY -->
+        <div class="chart-card">
+            <h2 style="color:red;">⏱ Real-time Slot Availability</h2>
+            <canvas id="slotChart"></canvas>
+        </div>
+
+    </div>
+</div>
+
+<script>
+async function loadAnalytics() {
+    try {
+        const token = localStorage.getItem("adminToken");
+
+        if (!token) {
+            alert("Unauthorized! Please login again.");
+            window.location.href = "admin-login.html";
+            return;
+        }
+
+        // ✅ FIXED URL — This is the correct backend route
+        const res = await fetch("http://localhost:5000/api/analytics/data", {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await res.json();
+        console.log("Analytics Loaded:", data);
+
+        // ===== UPDATE COUNTERS =====
+        document.getElementById("totalDoctors").innerText = data.totalDoctors;
+        document.getElementById("totalUsers").innerText = data.totalUsers;
+        document.getElementById("totalAppointments").innerText = data.totalAppointments;
+
+        // ===== DAILY CHART =====
+        const dailyLabels = data.dailyCounts.map(d => d.date);
+        const dailyValues = data.dailyCounts.map(d => d.count);
+
+        new Chart(document.getElementById("dailyChart"), {
+            type: "line",
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: "Daily Appointments",
+                    data: dailyValues,
+                    borderWidth: 2
+                }]
+            }
+        });
+
+        // ===== WEEKLY CHART =====
+        const weeklyLabels = data.weeklyCounts.map(w => "Week " + w.week);
+        const weeklyValues = data.weeklyCounts.map(w => w.count);
+
+        new Chart(document.getElementById("weeklyChart"), {
+            type: "bar",
+            data: {
+                labels: weeklyLabels,
+                datasets: [{
+                    label: "Weekly Appointments",
+                    data: weeklyValues,
+                    borderWidth: 2
+                }]
+            }
+        });
+
+        // ===== SLOT AVAILABILITY =====
+        const doctorNames = data.slotAvailability.map(s => s.doctor);
+        const slotCounts = data.slotAvailability.map(s => s.slots);
+
+        new Chart(document.getElementById("slotChart"), {
+            type: "pie",
+            data: {
+                labels: doctorNames,
+                datasets: [{
+                    label: "Booked Slots",
+                    data: slotCounts
+                }]
+            }
+        });
+
+    } catch (error) {
+        console.error("Analytics Error:", error);
+    }
+}
+
+loadAnalytics();
+</script>
+
+</body>
+</html>

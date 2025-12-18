@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Book Appointment</title>
+  <link rel="stylesheet" href="../common/glass.css">
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>Book an Appointment</h2>
+      <a class="btn" href="user-dashboard.html">Back</a>
+    </div>
+
+    <div class="glass-card">
+      <label>Choose Doctor</label>
+      <select id="doctorSelect" class="input"></select>
+
+      <label>Date</label>
+      <input type="date" id="dateInput" class="input" />
+
+      <label>Time (slot)</label>
+      <input id="timeInput" class="input" placeholder="e.g. 11:00 AM" />
+
+      <button id="bookBtn" class="btn">Book</button>
+      <div id="msg" class="small"></div>
+    </div>
+  </div>
+
+  <script src="../common/auth.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!token) window.location = 'user-login.html';
+
+    async function loadDoctors() {
+      const docs = await getJSON(`${API_BASE}/doctors`, token);
+      const sel = document.getElementById('doctorSelect');
+      sel.innerHTML = docs.map(d => `<option value="${d._id}">${d.name} — ${d.specialization}</option>`).join('');
+    }
+
+    document.getElementById('bookBtn').addEventListener('click', async () => {
+      const doctorId = document.getElementById('doctorSelect').value;
+      const date = document.getElementById('dateInput').value;
+      const time = document.getElementById('timeInput').value;
+      if (!date || !time) { document.getElementById('msg').textContent = 'Choose date & time'; return; }
+      const res = await postJSON(`${API_BASE}/appointments/book`, { userId: user.id, doctorId, date, time }, token);
+      document.getElementById('msg').textContent = res.message || JSON.stringify(res);
+      if (res.appointment) setTimeout(() => window.location = 'user-dashboard.html', 1000);
+    });
+
+    loadDoctors();
+  </script>
+</body>
+</html>

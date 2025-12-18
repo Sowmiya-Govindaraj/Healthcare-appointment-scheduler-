@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Registration - SmartCare</title>
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="../common/glass.css">
+    <style>
+        .register-container {
+            width: 420px;
+            margin: auto;
+            margin-top: 80px;
+        }
+    </style>
+</head>
+
+<body class="glass-bg">
+
+    <div class="register-container glass-card">
+
+        <h2 class="title">🛠 Admin Registration</h2>
+
+        <input type="text" id="name" placeholder="Full Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+
+        <button onclick="adminRegister()">Register</button>
+
+        <p style="text-align:center; margin-top:10px;">
+            Already have an account?
+            <a href="admin-login.html">Login here</a>
+        </p>
+    </div>
+
+
+<script>
+async function adminRegister() {
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let password = document.getElementById("password").value;
+    let confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!name || !email || !password) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+    }
+
+    const adminData = {
+        name,
+        email,
+        password
+    };
+
+    const response = await fetch("http://localhost:5000/api/admin/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(adminData)
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+        alert("Registration successful! Redirecting to login page...");
+        window.location.href = "admin-login.html";
+    } else {
+        alert(result.message || "Error during registration");
+    }
+}
+</script>
+
+</body>
+</html>

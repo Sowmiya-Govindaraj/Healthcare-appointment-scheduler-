@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Appointment Status - SmartCare</title>
+    <link rel="stylesheet" href="css/user-style.css">
+</head>
+
+<body class="glass-bg">
+
+<div class="container glass-card">
+    <h2 class="title">📅 My Appointment Status</h2>
+
+    <div id="appointments" class="appointment-list">
+        <!-- Appointments will load dynamically -->
+    </div>
+</div>
+
+<script>
+    const userId = localStorage.getItem("userId");
+
+    async function loadAppointments() {
+        const response = await fetch(`http://localhost:5000/api/appointments/user/${userId}`);
+        const data = await response.json();
+
+        let container = document.getElementById("appointments");
+
+        if (data.length === 0) {
+            container.innerHTML = `<p class="empty">No Appointments Found</p>`;
+            return;
+        }
+
+        data.forEach(appt => {
+            const statusColor = appt.status === "Approved" ? "green" :
+                                appt.status === "Rejected" ? "red" : "orange";
+
+            container.innerHTML += `
+                <div class="appointment-card glass-card">
+                    <h3>${appt.doctorName}</h3>
+                    <p><b>Speciality:</b> ${appt.speciality}</p>
+                    <p><b>Date:</b> ${appt.date}</p>
+                    <p><b>Time:</b> ${appt.time}</p>
+                    <p><b>Status:</b> <span style="color:${statusColor}; font-weight:bold">${appt.status}</span></p>
+                </div>
+            `;
+        });
+    }
+
+    loadAppointments();
+</script>
+
+</body>
+</html>

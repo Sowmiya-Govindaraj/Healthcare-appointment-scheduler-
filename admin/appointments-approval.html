@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments Approval | Admin Panel</title>
+
+    <link rel="stylesheet" href="css/admin-style.css">
+
+    <style>
+    /* Background Neon Gradient */
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #3b4cff, #8a2be2);
+        background-attachment: fixed;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 240px;
+        height: 100vh;
+        background: rgba(70, 60, 200, 0.35);
+        backdrop-filter: blur(12px);
+        padding: 20px;
+        position: fixed;
+        box-shadow: 0 0 20px rgba(80, 70, 220, 0.4);
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar h2 {
+        color: #ffffff;
+        font-size: 22px;
+        margin-bottom: 25px;
+        text-shadow: 0 0 6px rgba(200, 200, 255, 0.8);
+    }
+
+    .sidebar a {
+        display: block;
+        padding: 12px 0;
+        font-size: 18px;
+        color: white;
+        margin-bottom: 8px;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: 0.3s;
+    }
+
+    .sidebar a:hover, .sidebar .active {
+        background: rgba(255, 255, 255, 0.25);
+        color: #1e1e1e;
+        font-weight: bold;
+    }
+
+    /* Content area */
+    .content {
+        margin-left: 260px;
+        padding: 30px;
+    }
+
+    h2 {
+        text-align: center;
+        color: white;
+        margin-bottom: 20px;
+        font-size: 28px;
+        text-shadow: 0 0 10px rgba(220, 220, 255, 0.7);
+    }
+
+    /* Approval Table */
+    .approval-container {
+        width: 90%;
+        margin: auto;
+        margin-top: 40px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(12px);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 0 25px rgba(90, 50, 220, 0.4);
+    }
+
+    th, td {
+        padding: 14px;
+        text-align: center;
+        color: #fff;
+        font-size: 16px;
+    }
+
+    th {
+        background: rgba(50, 20, 150, 0.4);
+        font-size: 18px;
+        letter-spacing: 1px;
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+
+    tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    tr:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transition: 0.25s;
+    }
+
+    .btn-approve {
+        background: #5bc0ff;
+        padding: 8px 16px;
+        border-radius: 6px;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 0 8px rgba(90, 200, 255, 0.6);
+        transition: 0.3s;
+    }
+
+    .btn-approve:hover {
+        background: #38b4ff;
+    }
+
+    .btn-reject {
+        background: #ff4f88;
+        padding: 8px 16px;
+        border-radius: 6px;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 0 8px rgba(255, 80, 130, 0.6);
+        transition: 0.3s;
+    }
+
+    .btn-reject:hover {
+        background: #ff2d6d;
+    }
+</style>
+
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>SmartCare Admin</h2>
+        <a href="admin-dashboard.html">Dashboard</a>
+        <a href="manage-doctors.html">Manage Doctors</a>
+        <a href="appointments-approval.html" class="active">Appointments Approval</a>
+        <a href="analytics-dashboard.html">Analytics</a>
+        <a href="../index.html">Logout</a>
+    </div>
+
+    <div class="content">
+        <h2>Pending Appointments</h2>
+
+        <div class="approval-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Symptoms</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="appointmentsTable">
+                    <!-- Data loads from backend -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FIXED SCRIPT -->
+    <script>
+        const API_BASE = "http://localhost:5000/api";
+        const token = localStorage.getItem("adminToken");
+
+        // Fetch all pending appointments
+        async function loadAppointments() {
+            const res = await fetch(`${API_BASE}/appointments/pending`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            const data = await res.json();
+
+            const table = document.getElementById("appointmentsTable");
+            table.innerHTML = "";
+
+            data.forEach(app => {
+                const row = `
+                <tr>
+                    <td>${app.user?.name || "Unknown"}</td>
+                    <td>${app.doctor?.name || "Unknown"}</td>
+                    <td>${app.date}</td>
+                    <td>${app.time}</td>
+                    <td>${app.symptoms || "-"}</td>
+                    <td>${app.status}</td>
+
+                    <td>
+                        <button class="btn-approve" onclick="updateStatus('${app._id}', 'CONFIRMED')">
+                            Approve
+                        </button>
+                        <button class="btn-reject" onclick="updateStatus('${app._id}', 'REJECTED')">
+                            Reject
+                        </button>
+                    </td>
+                </tr>`;
+                table.innerHTML += row;
+            });
+        }
+
+        // Update appointment status
+        async function updateStatus(id, status) {
+            const res = await fetch(`${API_BASE}/appointments/${id}/status`, {
+                method: "PATCH",
+                headers: { 
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ status })
+            });
+
+            const result = await res.json();
+            alert(result.message);
+            loadAppointments();
+        }
+
+        loadAppointments();
+    </script>
+
+</body>
+</html>
